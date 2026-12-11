@@ -17,7 +17,20 @@ Bu proje, ASP.NET Core MVC (.NET 10 LTS) kullanılarak geliştirilen bir **Veter
 - **Frontend:** Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
 ## 3. Veritabanı Modeli (ER Diyagramı)
-Geliştirme sürecinde eklenecektir.
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o{ EvcilHayvan : "sahip olur"
+    ApplicationUser ||--o| VeterinerHekim : "hesabi"
+    Klinik ||--o{ Hizmet : "sunar"
+    Klinik ||--o{ VeterinerHekim : "calistirir"
+    VeterinerHekim ||--o{ VeterinerHizmet : "verebilir"
+    Hizmet ||--o{ VeterinerHizmet : "kapsar"
+    EvcilHayvan ||--o{ AsiKaydi : "sahiptir"
+    EvcilHayvan ||--o{ Randevu : "alir"
+    VeterinerHekim ||--o{ Randevu : "bakar"
+    Hizmet ||--o{ Randevu : "icerir"
+```
 
 ## 4. Ekran Görüntüleri
 Geliştirme sürecinde eklenecektir.

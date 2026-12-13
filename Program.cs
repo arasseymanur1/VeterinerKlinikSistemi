@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikSistemi.Data;
 using VeterinerKlinikSistemi.Models;
+using VeterinerKlinikSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddScoped<IVeterinerKlinikService, VeterinerKlinikService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

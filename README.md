@@ -36,7 +36,29 @@ erDiagram
 Geliştirme sürecinde eklenecektir.
 
 ## 5. REST API Uçları ve Örnek İstek/Cevap
-Geliştirme sürecinde eklenecektir.
+| HTTP Metodu | Uç Nokta (Endpoint) | Açıklama | Durum Kodları |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/klinik/veterinerler?uzmanlik=...` | Tüm veteriner hekimleri veya uzmanlığa göre filtrelenmiş DTO listesini döner | `200` |
+| `GET` | `/api/klinik/uygun-saatler?hizmetId=1&tarih=2026-12-16` | Seçilen hizmet ve tarih için boş hekim ve saatleri döner | `200`, `400`, `404` |
+| `GET` | `/api/klinik/asi-takvimi/{hayvanId}` | Evcil hayvanın geçmiş ve yaklaşan aşılarını LINQ ile filtreleyerek döner | `200`, `400`, `404` |
+| `GET` | `/api/klinik/rapor/hizmet-ciro` | Hizmet türüne göre randevu sayısı ve toplam ciro raporunu döner | `200` |
+| `POST` | `/api/klinik/randevu` | Çakışma kontrolü yaparak `Bekliyor` durumunda yeni randevu oluşturur | `201`, `400`, `403`, `404` |
+
+**Örnek İstek (`GET /api/klinik/veterinerler?uzmanlik=Cerrahi`):**
+```json
+[
+  {
+    "id": 2,
+    "adSoyad": "Vet. Hek. Elif Kaya",
+    "uzmanlikAlani": "Cerrahi ve Diş Sağlığı",
+    "mesaiBaslangic": "10:00",
+    "mesaiBitis": "18:00",
+    "calismaGunleri": "1,2,3,4,5,6",
+    "klinikAdi": "Serdivan Merkez Veteriner Kliniği",
+    "verebildigiHizmetler": ["Genel Muayene", "Diş Temizliği", "Tıraş ve Bakım"]
+  }
+]
+```
 
 ## 6. MCP Sunucusu ve Araçları
 Geliştirme sürecinde eklenecektir.

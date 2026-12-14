@@ -61,4 +61,14 @@ Geliştirme sürecinde eklenecektir.
 ```
 
 ## 6. MCP Sunucusu ve Araçları
-Geliştirme sürecinde eklenecektir.
+
+Uygulama, `ModelContextProtocol.AspNetCore` paketi kullanılarak `/mcp` uç noktasında yetkilendirme korumalı bir MCP sunucusu sunar. Tüm MCP araçları iş kurallarını MVC ve REST API katmanlarıyla ortak olarak `IVeterinerKlinikService` üzerinden çalıştırır ve yalnızca oturum açmış kullanıcının kendi verilerine erişir.
+
+| Araç Adı | Parametreler | İşlevi | Veri İşlemi |
+| :--- | :--- | :--- | :--- |
+| `uygun_saatler` | `hizmetId`, `tarih` | Seçilen hizmet ve tarih için uygun hekimleri ve boş saatleri döner | Okuma |
+| `asi_takvimi` | `hayvanAdi` | Kullanıcının sahip olduğu evcil hayvanın geçmiş ve yaklaşan aşılarını döner | Okuma (Kullanıcıya Özel) |
+| `randevu_olustur` | `evcilHayvanId`, `veterinerHekimId`, `hizmetId`, `randevuTarihi` | Çakışma ve mesai kontrolü yaparak `Bekliyor` durumunda randevu oluşturur | Yazma (Kullanıcıya Özel) |
+| `veteriner_listesi` | `uzmanlik` (opsiyonel) | Klinikteki veteriner hekimleri ve verebildikleri hizmetleri listeler | Okuma |
+
+*(MCP Inspector üzerinden araç çağrılarına ait ekran görüntüleri test aşamasında eklenecektir.)*

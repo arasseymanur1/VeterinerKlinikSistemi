@@ -1,0 +1,80 @@
+﻿@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim Ekle";
+}
+
+<h2>Yeni Veteriner Hekim Ekle</h2>
+<hr />
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label"></label>
+                <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select"></select>
+                <span asp-validation-for="KlinikId" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AdSoyad" class="form-label"></label>
+                    <input asp-for="AdSoyad" class="form-control" placeholder="Vet. Hek. ..." />
+                    <span asp-validation-for="AdSoyad" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="UzmanlikAlani" class="form-label"></label>
+                    <input asp-for="UzmanlikAlani" class="form-control" placeholder="Küçük Hayvan, Cerrahi..." />
+                    <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="hekim@sakarya.edu.tr" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" placeholder="Boş bırakılırsa: sau" />
+                    <span asp-validation-for="Sifre" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MesaiBaslangic" class="form-label"></label>
+                    <input asp-for="MesaiBaslangic" type="time" class="form-control" />
+                    <span asp-validation-for="MesaiBaslangic" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MesaiBitis" class="form-label"></label>
+                    <input asp-for="MesaiBitis" type="time" class="form-control" />
+                    <span asp-validation-for="MesaiBitis" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="CalismaGunleri" class="form-label"></label>
+                    <input asp-for="CalismaGunleri" class="form-control" placeholder="1,2,3,4,5" />
+                    <span asp-validation-for="CalismaGunleri" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+                <div class="border rounded p-3 bg-light">
+                    @foreach (var hizmet in Model.TumHizmetler)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="SeciliHizmetIds" value="@hizmet.Id" id="hizmet_@hizmet.Id" />
+                            <label class="form-check-label" for="hizmet_@hizmet.Id">
+                                @hizmet.Ad (@hizmet.SureDakika dk - @hizmet.Ucret.ToString("N2") ₺)
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

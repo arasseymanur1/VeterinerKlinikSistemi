@@ -1,0 +1,51 @@
+﻿@model IEnumerable<VeterinerHekim>
+@{
+    ViewData["Title"] = "Veteriner Hekim Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veteriner Hekim Yönetimi</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner Hekim Ekle</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Uzmanlık Alanı</th>
+                <th>Mesai Saatleri</th>
+                <th>Çalışma Günleri</th>
+                <th>Verebildiği Hizmetler</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        @item.AdSoyad
+                        @if (item.User != null)
+                        {
+                            <br /><small class="text-muted">@item.User.Email</small>
+                        }
+                    </td>
+                    <td>@item.UzmanlikAlani</td>
+                    <td>@item.MesaiBaslangic.ToString(@"hh\:mm") - @item.MesaiBitis.ToString(@"hh\:mm")</td>
+                    <td>@item.CalismaGunleri</td>
+                    <td>
+                        @foreach (var vh in item.VeterinerHizmetler)
+                        {
+                            <span class="badge bg-info text-dark me-1">@vh.Hizmet?.Ad</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

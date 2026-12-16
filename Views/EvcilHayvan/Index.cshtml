@@ -35,6 +35,8 @@ else
                     </div>
                     <div class="card-body">
                         <p class="mb-1"><strong>Irk:</strong> @item.Irk</p>
+                        <p class="mb-1"><strong>Doğum Tarihi:</strong> @item.DogumTarihi.ToString("dd.MM.yyyy")</p>
+                        <p class="mb-1"><strong>Kilo:</strong> @item.Kilo.ToString("0.##") kg</p>
                         <p class="mb-1"><strong>Toplam Aşı Kaydı:</strong> @item.AsiKayitlari.Count</p>
                         <p class="mb-2"><strong>Toplam Randevu:</strong> @item.Randevular.Count</p>
                         @if (yaklasanAsi != null)

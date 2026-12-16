@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,24 @@ public class EvcilHayvanController : Controller
     }
 
     private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
+    private void NormalizeKilo(EvcilHayvan model)
+    {
+        var rawKilo = Request.Form[nameof(EvcilHayvan.Kilo)].ToString();
+        if (!string.IsNullOrWhiteSpace(rawKilo))
+        {
+            var normalized = rawKilo.Replace(',', '.');
+            if (double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedKilo))
+            {
+                model.Kilo = parsedKilo;
+                ModelState.Remove(nameof(EvcilHayvan.Kilo));
+                if (parsedKilo < 0.05 || parsedKilo > 500)
+                {
+                    ModelState.AddModelError(nameof(EvcilHayvan.Kilo), "Geçerli bir kilo giriniz (0.05 - 500 kg).");
+                }
+            }
+        }
+    }
 
     public async Task<IActionResult> Index()
     {
@@ -51,16 +70,26 @@ public class EvcilHayvanController : Controller
 
     public IActionResult Create()
     {
-        return View(new EvcilHayvan());
+        return View(new EvcilHayvan
+        {
+            DogumTarihi = DateTime.Today.AddYears(-1),
+            Kilo = 4.5
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk")] EvcilHayvan hayvan)
+    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,DogumTarihi,Kilo,FotografYolu")] EvcilHayvan hayvan)
     {
         var userId = GetUserId();
         hayvan.SahipId = userId;
+
         ModelState.Remove(nameof(hayvan.SahipId));
+        ModelState.Remove(nameof(hayvan.Sahip));
+        NormalizeKilo(hayvan);
+
+        if (hayvan.DogumTarihi.Date > DateTime.Today)
+            ModelState.AddModelError(nameof(hayvan.DogumTarihi), "Doğum tarihi bugünden ileri bir tarih olamaz.");
 
         if (!ModelState.IsValid)
             return View(hayvan);
@@ -85,7 +114,7 @@ public class EvcilHayvanController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk")] EvcilHayvan formModel)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo,FotografYolu")] EvcilHayvan formModel)
     {
         if (id != formModel.Id)
             return BadRequest();
@@ -98,12 +127,21 @@ public class EvcilHayvanController : Controller
             return Forbid();
 
         ModelState.Remove(nameof(formModel.SahipId));
+        ModelState.Remove(nameof(formModel.Sahip));
+        NormalizeKilo(formModel);
+
+        if (formModel.DogumTarihi.Date > DateTime.Today)
+            ModelState.AddModelError(nameof(formModel.DogumTarihi), "Doğum tarihi bugünden ileri bir tarih olamaz.");
+
         if (!ModelState.IsValid)
             return View(formModel);
 
         mevcut.Ad = formModel.Ad;
         mevcut.Tur = formModel.Tur;
         mevcut.Irk = formModel.Irk;
+        mevcut.DogumTarihi = formModel.DogumTarihi;
+        mevcut.Kilo = formModel.Kilo;
+        mevcut.FotografYolu = formModel.FotografYolu;
 
         await _context.SaveChangesAsync();
         TempData["Basari"] = "Evcil hayvan bilgileri güncellendi.";

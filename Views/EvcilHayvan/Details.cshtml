@@ -1,0 +1,101 @@
+﻿@model EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Aşı Takvimi ve Detaylar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>🐾 @Model.Ad (@Model.Tur - @Model.Irk)</h2>
+    <div>
+        <a asp-controller="Randevu" asp-action="Create" class="btn btn-success me-2">Randevu Al</a>
+        <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Aşı Takvimi ve Geçmişi</h5>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.AsiKayitlari.Any())
+                {
+                    <p class="p-3 mb-0 text-muted">Bu evcil hayvan için henüz aşı kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Aşı Adı</th>
+                                    <th>Yapıldığı Tarih</th>
+                                    <th>Sonraki Doz</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                                {
+                                    bool yaklasiyor = asi.SonrakiDozTarihi.HasValue &&
+                                                      asi.SonrakiDozTarihi.Value.Date >= DateTime.Today &&
+                                                      (asi.SonrakiDozTarihi.Value.Date - DateTime.Today).TotalDays <= 14;
+                                    <tr>
+                                        <td class="fw-semibold">@asi.AsiAdi</td>
+                                        <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        <td>
+                                            @if (asi.SonrakiDozTarihi.HasValue)
+                                            {
+                                                <span>@asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")</span>
+                                                if (yaklasiyor)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-1">Yaklaşıyor</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-action="AsiSil" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@asi.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">+ Yeni Aşı Kaydı Ekle</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AsiEkle" method="post">
+                    <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Aşı Adı</label>
+                        <input type="text" name="asiAdi" class="form-control" placeholder="Ör. Karma Aşı, Kuduz Aşısı" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Yapıldığı Tarih</label>
+                        <input type="date" name="yapildigiTarih" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sonraki Doz Tarihi (İsteğe Bağlı)</label>
+                        <input type="date" name="sonrakiDozTarihi" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Aşı Kaydını Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,8 +1,81 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<VeterinerHekim> ?? new();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-dark text-white shadow-sm">
+    <div class="container-fluid py-2">
+        <h1 class="display-5 fw-bold">🐾 @(klinik?.Ad ?? "Veteriner Kliniği Randevu ve Hasta Takip Sistemi")</h1>
+        <p class="col-md-9 fs-5 text-light">
+            Evcil dostlarınızın muayene randevularını kolayca planlayın, aşı takvimlerini takip edin ve veteriner hekimlerimizle dijital ortamda iletişimde kalın.
+        </p>
+        @if (klinik != null)
+        {
+            <p class="mb-3 small text-info">
+                📍 @klinik.Adres &nbsp;|&nbsp; 📞 @klinik.Telefon &nbsp;|&nbsp; 🕒 @klinik.AcilisSaati.ToString(@"hh\:mm") - @klinik.KapanisSaati.ToString(@"hh\:mm")
+            </p>
+        }
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="AdminVeteriner" asp-action="Index" class="btn btn-warning btn-lg me-2">Veteriner Yönetimi</a>
+            <a asp-controller="AdminHizmet" asp-action="Index" class="btn btn-outline-light btn-lg">Hizmet Yönetimi</a>
+        }
+        else if (User.IsInRole("Veteriner"))
+        {
+            <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-info btn-lg">Randevu ve Muayene Paneline Git</a>
+        }
+        else if (User.IsInRole("Uye"))
+        {
+            <a asp-controller="Randevu" asp-action="Create" class="btn btn-success btn-lg me-2">+ Yeni Randevu Al</a>
+            <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-light btn-lg">Evcil Hayvanlarım & Aşılar</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg me-2">Hemen Kayıt Ol</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Giriş Yap</a>
+        }
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <h3 class="mb-3">Sunduğumuz Hizmetler</h3>
+        <div class="list-group shadow-sm">
+            @foreach (var h in hizmetler)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 fw-bold">@h.Ad</h6>
+                        <small class="text-muted">@h.Aciklama</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">@h.SureDakika dk — @h.Ucret.ToString("N0") ₺</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <h3 class="mb-3">Veteriner Hekim Kadromuz</h3>
+        <div class="list-group shadow-sm">
+            @foreach (var v in veterinerler)
+            {
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold">@v.AdSoyad</h6>
+                        <small class="text-muted">@v.MesaiBaslangic.ToString(@"hh\:mm") - @v.MesaiBitis.ToString(@"hh\:mm")</small>
+                    </div>
+                    <p class="mb-1 small text-secondary">@v.UzmanlikAlani</p>
+                    <div>
+                        @foreach (var vh in v.VeterinerHizmetler)
+                        {
+                            <span class="badge bg-info text-dark me-1">@vh.Hizmet?.Ad</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
 </div>

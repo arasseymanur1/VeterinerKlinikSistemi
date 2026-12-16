@@ -1,0 +1,117 @@
+﻿@model RandevuOlusturFormViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu Oluştur";
+}
+
+<h2>Yeni Randevu Oluştur</h2>
+<hr />
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" class="form-select">
+                    @foreach (var h in Model.EvcilHayvanlar)
+                    {
+                        <option value="@h.Id">@h.Ad (@h.Tur - @h.Irk)</option>
+                    }
+                </select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" id="hizmetSelect" class="form-select">
+                        @foreach (var hz in Model.Hizmetler)
+                        {
+                            <option value="@hz.Id">@hz.Ad (@hz.SureDakika dk - @hz.Ucret.ToString("N0") ₺)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="HizmetId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RandevuTarihi" class="form-label"></label>
+                    <input asp-for="RandevuTarihi" id="tarihInput" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="RandevuTarihi" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="VeterinerHekimId" class="form-label"></label>
+                    <select asp-for="VeterinerHekimId" id="veterinerSelect" class="form-select">
+                        @foreach (var v in Model.Veterinerler)
+                        {
+                            <option value="@v.Id">@v.AdSoyad (@v.UzmanlikAlani)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="VeterinerHekimId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RandevuSaati" class="form-label"></label>
+                    <input asp-for="RandevuSaati" id="saatInput" type="time" class="form-control" />
+                    <span asp-validation-for="RandevuSaati" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div id="uygunSaatKutusu" class="alert alert-light border mb-3 small">
+                Müsait saatleri görmek için hizmet ve tarih seçiniz.
+            </div>
+
+            <button type="submit" class="btn btn-success">Randevuyu Oluştur</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        async function uygunSaatleriYukle() {
+            const hizmetId = document.getElementById('hizmetSelect').value;
+            const tarih = document.getElementById('tarihInput').value;
+            const kutu = document.getElementById('uygunSaatKutusu');
+            if (!hizmetId || !tarih) return;
+
+            try {
+                const res = await fetch(`/Randevu/UygunSaatlerGetir?hizmetId=${hizmetId}&tarih=${tarih}`);
+                const data = await res.json();
+                if (!res.ok) {
+                    kutu.innerHTML = `<span class="text-danger">${data.mesaj || 'Uygun saat sorgulanamadı.'}</span>`;
+                    return;
+                }
+                if (!data || data.length === 0) {
+                    kutu.innerHTML = `<span class="text-warning">Seçilen gün ve hizmet için uygun hekim veya boş saat bulunamadı.</span>`;
+                    return;
+                }
+                let html = '<strong>Müsait Hekim ve Saatler (tıklayarak seçebilirsiniz):</strong><ul class="mb-0 mt-1">';
+                data.forEach(item => {
+                    const butonlar = item.uygunSaatler.map(s =>
+                        `<button type="button" class="btn btn-outline-primary btn-sm me-1 mb-1 saat-sec-btn" data-hekim="${item.veterinerHekimId}" data-saat="${s}">${s}</button>`
+                    ).join('');
+                    html += `<li class="mb-1"><strong>${item.veterinerAdSoyad}:</strong> ${butonlar}</li>`;
+                });
+                html += '</ul>';
+                kutu.innerHTML = html;
+
+                document.querySelectorAll('.saat-sec-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('veterinerSelect').value = btn.dataset.hekim;
+                        document.getElementById('saatInput').value = btn.dataset.saat;
+                    });
+                });
+            } catch {
+                kutu.innerHTML = '';
+            }
+        }
+
+        document.getElementById('hizmetSelect').addEventListener('change', uygunSaatleriYukle);
+        document.getElementById('tarihInput').addEventListener('change', uygunSaatleriYukle);
+        window.addEventListener('DOMContentLoaded', uygunSaatleriYukle);
+    </script>
+}

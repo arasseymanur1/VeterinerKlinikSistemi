@@ -40,13 +40,16 @@
                         @if (User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-info fw-semibold">Veteriner Paneli</span>
+                                <a class="nav-link text-info fw-semibold" asp-controller="VeterinerPanel" asp-action="Index">Veteriner Paneli</a>
                             </li>
                         }
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-light">Evcil Hayvanlarım & Randevular</span>
+                                <a class="nav-link text-light" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-light" asp-controller="Randevu" asp-action="Index">Randevularım</a>
                             </li>
                         }
                     </ul>

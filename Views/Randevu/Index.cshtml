@@ -1,0 +1,64 @@
+﻿@model IEnumerable<VeterinerKlinikSistemi.DTOs.RandevuSonucDto>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevularım</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Oluştur</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz oluşturulmuş bir randevunuz bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner Hekim</th>
+                    <th>Süre / Ücret</th>
+                    <th>Durum</th>
+                    <th>Muayene Notu</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badgeClass = item.Durum switch
+                    {
+                        "Onaylandi" => "bg-success",
+                        "Tamamlandi" => "bg-primary",
+                        "Reddedildi" => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td class="fw-semibold">@item.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.EvcilHayvanAdi</td>
+                        <td>@item.HizmetAdi</td>
+                        <td>@item.VeterinerAdSoyad</td>
+                        <td>@item.SureDakika dk / @item.Ucret.ToString("N2") ₺</td>
+                        <td><span class="badge @badgeClass">@item.Durum</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(item.MuayeneNotu) ? "-" : item.MuayeneNotu)</td>
+                        <td class="text-end">
+                            @if (item.Durum == "Bekliyor")
+                            {
+                                <form asp-action="IptalEt" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

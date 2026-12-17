@@ -20,9 +20,30 @@ public class VeterinerPanelController : Controller
     private async Task<VeterinerHekim?> GetAktifHekimAsync()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return await _context.VeterinerHekimler
+        var hekim = await _context.VeterinerHekimler
             .Include(v => v.Klinik)
             .FirstOrDefaultAsync(v => v.UserId == userId);
+
+        if (hekim == null && !string.IsNullOrEmpty(userId))
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user != null)
+            {
+                var adParcasi = (user.AdSoyad ?? string.Empty).Replace("Vet. Hek.", "").Trim();
+                hekim = await _context.VeterinerHekimler
+                    .Include(v => v.Klinik)
+                    .FirstOrDefaultAsync(v => v.UserId == null &&
+                        !string.IsNullOrEmpty(adParcasi) && v.AdSoyad.Contains(adParcasi));
+
+                if (hekim != null)
+                {
+                    hekim.UserId = userId;
+                    await _context.SaveChangesAsync();
+                }
+            }
+        }
+
+        return hekim;
     }
 
     public async Task<IActionResult> Index(string? durum = null)

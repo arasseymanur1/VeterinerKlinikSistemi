@@ -1,0 +1,90 @@
+﻿@model List<VeterinerKlinikSistemi.DTOs.HizmetRaporDto>
+@{
+    ViewData["Title"] = "Hizmet ve Ciro Raporu";
+    var toplamRandevu = Model.Sum(r => r.ToplamRandevuSayisi);
+    var toplamOnayliTamamlanan = Model.Sum(r => r.OnayliVeyaTamamlananSayisi);
+    var toplamBekleyen = Model.Sum(r => r.BekleyenSayisi);
+    var toplamCiro = Model.Sum(r => r.ToplamCiro);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Hizmet ve Ciro Raporu</h2>
+        <small class="text-muted">Veriler ortak <code>IVeterinerKlinikService</code> üzerinden anlık olarak hesaplanır.</small>
+    </div>
+    <a href="/api/klinik/rapor/hizmet-ciro" target="_blank" class="btn btn-outline-dark btn-sm">JSON API Çıktısını Gör</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-dark shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Randevu</div>
+                <div class="fs-3 fw-bold">@toplamRandevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bekleyen</div>
+                <div class="fs-3 fw-bold text-warning">@toplamBekleyen</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Onaylı / Tamamlanan</div>
+                <div class="fs-3 fw-bold text-success">@toplamOnayliTamamlanan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-primary shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Ciro</div>
+                <div class="fs-3 fw-bold text-primary">@toplamCiro.ToString("N2") ₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Hizmet Adı</th>
+                <th class="text-center">Toplam Randevu</th>
+                <th class="text-center">Bekleyen</th>
+                <th class="text-center">Onaylı / Tamamlanan</th>
+                <th class="text-end">Toplam Ciro</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.HizmetAdi</td>
+                    <td class="text-center">@item.ToplamRandevuSayisi</td>
+                    <td class="text-center">
+                        <span class="badge bg-warning text-dark">@item.BekleyenSayisi</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-success">@item.OnayliVeyaTamamlananSayisi</span>
+                    </td>
+                    <td class="text-end fw-semibold">@item.ToplamCiro.ToString("N2") ₺</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot class="table-light fw-bold">
+            <tr>
+                <td>Genel Toplam</td>
+                <td class="text-center">@toplamRandevu</td>
+                <td class="text-center">@toplamBekleyen</td>
+                <td class="text-center">@toplamOnayliTamamlanan</td>
+                <td class="text-end">@toplamCiro.ToString("N2") ₺</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

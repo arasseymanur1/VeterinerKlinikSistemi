@@ -1,0 +1,76 @@
+﻿@model IEnumerable<Randevu>
+@{
+    ViewData["Title"] = "Tüm Randevular (Admin)";
+    string? seciliDurum = ViewBag.SeciliDurum as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu Yönetimi (Tüm Klinik)</h2>
+    <div class="btn-group">
+        <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(seciliDurum) ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+        <a asp-action="Index" asp-route-durum="Bekliyor" class="btn btn-sm @(seciliDurum == "Bekliyor" ? "btn-warning" : "btn-outline-warning")">Bekliyor</a>
+        <a asp-action="Index" asp-route-durum="Onaylandi" class="btn btn-sm @(seciliDurum == "Onaylandi" ? "btn-success" : "btn-outline-success")">Onaylandı</a>
+        <a asp-action="Index" asp-route-durum="Tamamlandi" class="btn btn-sm @(seciliDurum == "Tamamlandi" ? "btn-primary" : "btn-outline-primary")">Tamamlandı</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Kayıtlı randevu bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Veteriner Hekim</th>
+                    <th>Hasta</th>
+                    <th>Sahip</th>
+                    <th>Hizmet</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badgeClass = item.Durum switch
+                    {
+                        RandevuDurumu.Onaylandi => "bg-success",
+                        RandevuDurumu.Tamamlandi => "bg-primary",
+                        RandevuDurumu.Reddedildi => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td class="fw-semibold">@item.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="fw-semibold text-primary">@item.VeterinerHekim?.AdSoyad</td>
+                        <td>@item.EvcilHayvan?.Ad <small class="text-muted">(@item.EvcilHayvan?.Tur)</small></td>
+                        <td>@(item.EvcilHayvan?.Sahip?.AdSoyad ?? item.EvcilHayvan?.Sahip?.Email)</td>
+                        <td>@item.Hizmet?.Ad</td>
+                        <td>@item.Ucret.ToString("N2") ₺</td>
+                        <td><span class="badge @badgeClass">@item.Durum</span></td>
+                        <td class="text-end">
+                            @if (item.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="DurumGuncelle" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Onaylandi" />
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <form asp-action="DurumGuncelle" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Reddedildi" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

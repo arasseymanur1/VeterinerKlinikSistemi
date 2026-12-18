@@ -241,4 +241,49 @@ public class EvcilHayvanController : Controller
         TempData["Basari"] = "Aşı kaydı silindi.";
         return RedirectToAction(nameof(Details), new { id = hayvanId });
     }
+    public async Task<IActionResult> AsiDuzenle(int id)
+    {
+        var userId = GetUserId();
+        var asi = await _context.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
+            .FirstOrDefaultAsync(a => a.Id == id && a.EvcilHayvan != null && a.EvcilHayvan.SahipId == userId);
+
+        if (asi == null)
+            return Forbid();
+
+        return View(asi);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AsiDuzenle(int id, [Bind("Id,EvcilHayvanId,AsiAdi,YapildigiTarih,SonrakiDozTarihi")] AsiKaydi formModel)
+    {
+        if (id != formModel.Id)
+            return BadRequest();
+
+        var userId = GetUserId();
+        var mevcut = await _context.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
+            .FirstOrDefaultAsync(a => a.Id == id && a.EvcilHayvan != null && a.EvcilHayvan.SahipId == userId);
+
+        if (mevcut == null)
+            return Forbid();
+
+        if (formModel.SonrakiDozTarihi.HasValue && formModel.SonrakiDozTarihi.Value.Date <= formModel.YapildigiTarih.Date)
+            ModelState.AddModelError(nameof(formModel.SonrakiDozTarihi), "Sonraki doz tarihi, yapıldığı tarihten ileri bir tarih olmalıdır.");
+
+        if (!ModelState.IsValid)
+        {
+            formModel.EvcilHayvan = mevcut.EvcilHayvan;
+            return View(formModel);
+        }
+
+        mevcut.AsiAdi = formModel.AsiAdi.Trim();
+        mevcut.YapildigiTarih = formModel.YapildigiTarih;
+        mevcut.SonrakiDozTarihi = formModel.SonrakiDozTarihi;
+
+        await _context.SaveChangesAsync();
+        TempData["Basari"] = "Aşı kaydı güncellendi.";
+        return RedirectToAction(nameof(Details), new { id = mevcut.EvcilHayvanId });
+    }
 }

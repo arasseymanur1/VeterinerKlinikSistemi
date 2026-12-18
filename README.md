@@ -18,7 +18,7 @@ ASP.NET Core MVC (.NET 10 LTS) kullanılarak geliştirilen bu uygulama; veterine
 ## Roller ve Örnek Hesaplar
 - **Admin:** `b241200071@sakarya.edu.tr` / Şifre: `sau` — Klinik, hizmet, veteriner hekim, tüm randevular ve hizmet/ciro raporu yönetimi.
 - **Veteriner:** `ahmet.yilmaz@sakarya.edu.tr` veya `elif.kaya@sakarya.edu.tr` / Şifre: `sau` — Kendisine atanan randevuları onaylama/reddetme, muayene notu ve aşı kaydı ekleme.
-- **Üye (Hayvan Sahibi):** Kayıt Ol ekranından oluşturulan hesap — Evcil hayvan ve aşı takibi, müsait saatlere randevu oluşturma (ID üzerinden başka üyenin verisine erişim engellenmiştir).
+- **Üye (Hayvan Sahibi):** Kayıt Ol ekranından oluşturulan hesap — Evcil hayvan ve aşı takibi (ekleme, düzenleme, silme), müsait saatlere randevu oluşturma (ID üzerinden başka üyenin verisine erişim engellenmiştir).
 
 ## Veritabanı Modeli (ER Diyagramı)
 ```mermaid
@@ -174,3 +174,5 @@ Uygulama varsayılan olarak `http://localhost:5117` adresinde çalışır.
 ### üyeekranıevcilhayvanlarbölümü
 ![üyeekranıevcilhayvanlarbölümü](screenshots/%C3%BCyeekran%C4%B1evcilhayvanlarb%C3%B6l%C3%BCm%C3%BC.png)
 
+### REST API Hizmet ve Ciro Raporu (GET /api/klinik/rapor/hizmet-ciro)
+![rest-api-rapor](screenshots/rest-api-rapor.png)

@@ -60,7 +60,8 @@
                                                 <span class="text-muted">-</span>
                                             }
                                         </td>
-                                        <td class="text-end">
+                                        <td class="text-end text-nowrap">
+                                            <a asp-action="AsiDuzenle" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-primary me-1">Düzenle</a>
                                             <form asp-action="AsiSil" method="post" class="d-inline">
                                                 <input type="hidden" name="id" value="@asi.Id" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
